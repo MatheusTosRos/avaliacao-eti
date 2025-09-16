@@ -2,50 +2,47 @@ package com.example.computador.controller;
 
 import com.example.computador.dto.PerifericoDTO;
 import com.example.computador.service.PerifericoService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import jakarta.persistence.*;
-import lombok.*;
-import org.springframework.beans.factory.annotation.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/perifericos")
+@CrossOrigin(origins = "http://localhost:5173")
 public class PerifericoController {
 
-    @Autowired
     private final PerifericoService service;
 
-    public PerifericoController(PerifericoService service){
+    public PerifericoController(PerifericoService service) {
         this.service = service;
     }
 
     @GetMapping
-    public ResponseEntity<List<PerifericoDTO>> getAll() {
-        return ResponseEntity.ok(service.getAll());
+    public ResponseEntity<List<PerifericoDTO>> listarTodos() {
+        return ResponseEntity.ok(service.listarTodos());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PerifericoDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
+    public ResponseEntity<PerifericoDTO> buscarPorId(@PathVariable Long id) {
+        PerifericoDTO dto = service.buscarPorId(id);
+        return dto != null ? ResponseEntity.ok(dto) : ResponseEntity.notFound().build();
     }
 
     @PostMapping
-    public ResponseEntity<PerifericoDTO> save(@RequestBody PerifericoDTO dto) {
-        return ResponseEntity.ok(service.save(dto));
+    public ResponseEntity<PerifericoDTO> salvar(@RequestBody PerifericoDTO dto) {
+        return ResponseEntity.ok(service.salvar(dto));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PerifericoDTO> update(@PathVariable Long id, @RequestBody PerifericoDTO dto) {
-        return ResponseEntity.ok(service.update(id, dto));
+    public ResponseEntity<PerifericoDTO> atualizar(@PathVariable Long id, @RequestBody PerifericoDTO dto) {
+        PerifericoDTO atualizado = service.atualizar(id, dto);
+        return atualizado != null ? ResponseEntity.ok(atualizado) : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        service.deletar(id);
         return ResponseEntity.noContent().build();
     }
 }

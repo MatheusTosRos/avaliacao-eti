@@ -1,51 +1,37 @@
 package com.example.computador.dto;
 
-import jakarta.persistence.*;
-import jdk.jshell.Snippet;
-import lombok.*;
+import java.util.List;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class ComputadorDTO {
 
-    @Id
-    private Long id;
     private String nome;
     private String cor;
     private Integer dataFabricacao;
+    private List<Long> perifericosIds;
 
-    public Long getId() {
-        return id;
+    public String getNome() { 
+        return nome; 
+    }
+    public void setNome(String nome) { 
+        this.nome = nome; 
+    }
+    public String getCor() { 
+        return cor; 
+    }
+    public void setCor(String cor) { 
+        this.cor = cor; 
     }
 
-    public String getNome() {
-        return nome;
+    public Integer getDataFabricacao() { 
+        return dataFabricacao; 
     }
-
-    public String getCor() {
-        return cor;
-    }
-
-    public Integer getDataFabricacao() {
-        return dataFabricacao;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public void setCor(String cor) {
-        this.cor = cor;
-    }
-
     public void setDataFabricacao(Integer dataFabricacao) {
-
+         this.dataFabricacao = dataFabricacao; 
+        }
+    public List<Long> getPerifericosIds() { 
+        return perifericosIds; 
+    }
+    public void setPerifericosIds(List<Long> perifericosIds) { 
+        this.perifericosIds = perifericosIds;
     }
 }

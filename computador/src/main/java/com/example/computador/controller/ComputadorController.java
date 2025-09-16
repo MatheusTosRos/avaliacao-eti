@@ -1,49 +1,60 @@
 package com.example.computador.controller;
 
 import com.example.computador.dto.ComputadorDTO;
+import com.example.computador.model.Computador;
 import com.example.computador.service.ComputadorService;
-import jakarta.persistence.*;
-import lombok.*;
-import org.springframework.beans.factory.annotation.*;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/computadores")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ComputadorController {
 
-    @Autowired
-    private final ComputadorService service;
+    private final ComputadorService computadorService;
 
-    public ComputadorController(ComputadorService service){
-        this.service = service;
+    public ComputadorController(ComputadorService computadorService) {
+        this.computadorService = computadorService;
     }
 
     @GetMapping
-    public ResponseEntity<List<ComputadorDTO>> getAll() {
-        return ResponseEntity.ok(service.getAll());
+    public List<Computador> getAll() {
+        return computadorService.getAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ComputadorDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
+    public Computador getById(@PathVariable Long id) {
+        return computadorService.getById(id)
+                .orElseThrow(() -> new RuntimeException("Computador não encontrado"));
     }
 
     @PostMapping
-    public ResponseEntity<ComputadorDTO> save(@RequestBody ComputadorDTO dto) {
-        return ResponseEntity.ok(service.save(dto));
+    public Computador create(@RequestBody ComputadorDTO dto) {
+        Computador comp = new Computador(dto.getNome(), dto.getCor(), dto.getDataFabricacao());
+        return computadorService.create(comp, dto.getPerifericosIds());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ComputadorDTO> update(@PathVariable Long id, @RequestBody ComputadorDTO dto) {
-        return ResponseEntity.ok(service.update(id, dto));
+    public Computador update(@PathVariable Long id, @RequestBody ComputadorDTO dto) {
+        Computador comp = new Computador(dto.getNome(), dto.getCor(), dto.getDataFabricacao());
+        return computadorService.update(id, comp, dto.getPerifericosIds());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+    public void delete(@PathVariable Long id) {
+        computadorService.delete(id);
+    }
+
+    @PostMapping("/{computadorId}/perifericos/{perifericoId}")
+    public Computador addPeriferico(@PathVariable Long computadorId,
+                                    @PathVariable Long perifericoId) {
+        return computadorService.addPeriferico(computadorId, perifericoId);
+    }
+
+    @DeleteMapping("/{computadorId}/perifericos/{perifericoId}")
+    public Computador removePeriferico(@PathVariable Long computadorId,
+                                       @PathVariable Long perifericoId) {
+        return computadorService.removePeriferico(computadorId, perifericoId);
     }
 }
-

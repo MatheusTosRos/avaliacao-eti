@@ -1,15 +1,10 @@
 package com.example.computador.service;
 
-
 import com.example.computador.dto.PerifericoDTO;
 import com.example.computador.model.Periferico;
-import com.example.computador.repository.;
-import jakarta.persistence.*;
-import lombok.*;
-import org.springframework.beans.factory.annotation.*;
+import com.example.computador.repository.PerifericoRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,47 +17,43 @@ public class PerifericoService {
         this.repository = repository;
     }
 
-    public List<PerifericoDTO> getAll() {
+    public List<PerifericoDTO> listarTodos() {
         return repository.findAll()
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
 
-    public PerifericoDTO getById(Long id) {
+    public PerifericoDTO buscarPorId(Long id) {
         return repository.findById(id)
                 .map(this::toDTO)
-                .orElseThrow(() -> new RuntimeException("Periferico não encontrado"));
+                .orElse(null);
     }
 
-    public PerifericoDTO save(PerifericoDTO dto) {
+    public PerifericoDTO salvar(PerifericoDTO dto) {
         Periferico periferico = toEntity(dto);
-        return toDTO(repository.save(periferico));
+        Periferico salvo = repository.save(periferico);
+        return toDTO(salvo);
     }
 
-    public PerifericoDTO update(Long id, PerifericoDTO dto) {
-        Periferico periferico = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Periferico não encontrado"));
-        periferico.setNome(dto.getNome());
-        return toDTO(repository.save(periferico));
+    public PerifericoDTO atualizar(Long id, PerifericoDTO dto) {
+        return repository.findById(id)
+                .map(p -> {
+                    p.setNome(dto.getNome());
+                    Periferico atualizado = repository.save(p);
+                    return toDTO(atualizado);
+                }).orElse(null);
     }
 
-    public void delete(Long id) {
+    public void deletar(Long id) {
         repository.deleteById(id);
     }
 
-    // conversores
-    private PerifericoDTO toDTO(Periferico periferico) {
-        return PerifericoDTO.builder()
-                .id(periferico.getId())
-                .nome(periferico.getNome())
-                .build();
+    private PerifericoDTO toDTO(Periferico p) {
+        return new PerifericoDTO(p.getId(), p.getNome());
     }
 
     private Periferico toEntity(PerifericoDTO dto) {
-        return Periferico.builder()
-                .id(dto.getId())
-                .nome(dto.getNome())
-                .build();
+        return new Periferico(dto.getId(), dto.getNome());
     }
 }

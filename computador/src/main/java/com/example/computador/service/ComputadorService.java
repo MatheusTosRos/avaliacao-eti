@@ -1,74 +1,90 @@
 package com.example.computador.service;
 
-import com.example.computador.dto.ComputadorDTO;
 import com.example.computador.model.Computador;
+import com.example.computador.model.Periferico;
 import com.example.computador.repository.ComputadorRepository;
-import jakarta.persistence.*;
-import lombok.*;
-import org.springframework.beans.factory.annotation.*;
+import com.example.computador.repository.PerifericoRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
+
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Service
 public class ComputadorService {
 
-    private final ComputadorRepository repository;
+    private final ComputadorRepository computadorRepository;
+    private final PerifericoRepository perifericoRepository;
 
-    public ComputadorService(ComputadorRepository repository) {
-        this.repository = repository;
+    public ComputadorService(ComputadorRepository computadorRepository,
+                             PerifericoRepository perifericoRepository) {
+        this.computadorRepository = computadorRepository;
+        this.perifericoRepository = perifericoRepository;
     }
 
-    public List<ComputadorDTO> getAll() {
-        return repository.findAll()
-                .stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+    public List<Computador> getAll() {
+        return computadorRepository.findAll();
     }
 
-    public ComputadorDTO getById(Long id) {
-        return repository.findById(id)
-                .map(this::toDTO)
+    public Optional<Computador> getById(Long id) {
+        return computadorRepository.findById(id);
+    }
+
+    public Computador create(Computador computador, List<Long> perifericosIds) {
+        if (perifericosIds != null) {
+            List<Periferico> perifericos = new ArrayList<>();
+            for (Long id : perifericosIds) {
+                Periferico p = perifericoRepository.findById(id)
+                        .orElseThrow(() -> new RuntimeException("Periférico não encontrado"));
+                perifericos.add(p);
+            }
+            computador.setPerifericos(perifericos);
+        }
+        return computadorRepository.save(computador);
+    }
+
+    public Computador update(Long id, Computador computadorAtualizado, List<Long> perifericosIds) {
+        Computador compExistente = computadorRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Computador não encontrado"));
-    }
 
-    public ComputadorDTO save(ComputadorDTO dto) {
-        Computador computador = toEntity(dto);
-        return toDTO(repository.save(computador));
-    }
+        compExistente.setNome(computadorAtualizado.getNome());
+        compExistente.setCor(computadorAtualizado.getCor());
+        compExistente.setDataFabricacao(computadorAtualizado.getDataFabricacao());
 
-    public ComputadorDTO update(Long id, ComputadorDTO dto) {
-        Computador computador = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Computador não encontrado"));
-        computador.setNome(dto.getNome());
-        computador.setCor(dto.getCor());
-        computador.setDataFabricacao(dto.getDataFabricacao());
-        return toDTO(repository.save(computador));
+        if (perifericosIds != null) {
+            List<Periferico> perifericos = new ArrayList<>();
+            for (Long pid : perifericosIds) {
+                Periferico p = perifericoRepository.findById(pid)
+                        .orElseThrow(() -> new RuntimeException("Periférico não encontrado"));
+                perifericos.add(p);
+            }
+            compExistente.setPerifericos(perifericos);
+        }
+
+        return computadorRepository.save(compExistente);
     }
 
     public void delete(Long id) {
-        repository.deleteById(id);
+        computadorRepository.deleteById(id);
     }
 
-    // conversores
-    private ComputadorDTO toDTO(Computador computador) {
-        return ComputadorDTO.builder()
-                .id(computador.getId())
-                .nome(computador.getNome())
-                .cor(computador.getCor())
-                .dataFabricacao(computador.getDataFabricacao())
-                .build();
+    public Computador addPeriferico(Long computadorId, Long perifericoId) {
+        Computador comp = computadorRepository.findById(computadorId)
+                .orElseThrow(() -> new RuntimeException("Computador não encontrado"));
+        Periferico peri = perifericoRepository.findById(perifericoId)
+                .orElseThrow(() -> new RuntimeException("Periférico não encontrado"));
+
+        comp.addPeriferico(peri);
+        return computadorRepository.save(comp);
     }
 
-    private Computador toEntity(ComputadorDTO dto) {
-        return Computador.builder()
-                .id(dto.getId())
-                .nome(dto.getNome())
-                .cor(dto.getCor())
-                .dataFabricacao(dto.getDataFabricacao())
-                .build();
+    public Computador removePeriferico(Long computadorId, Long perifericoId) {
+        Computador comp = computadorRepository.findById(computadorId)
+                .orElseThrow(() -> new RuntimeException("Computador não encontrado"));
+        Periferico peri = perifericoRepository.findById(perifericoId)
+                .orElseThrow(() -> new RuntimeException("Periférico não encontrado"));
+
+        comp.removePeriferico(peri);
+        return computadorRepository.save(comp);
     }
 }
-
